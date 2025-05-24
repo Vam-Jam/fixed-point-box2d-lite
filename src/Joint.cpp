@@ -26,13 +26,13 @@ void Joint::Set(Body* b1, Body* b2, const Vec2& anchor)
 	localAnchor1 = Rot1T * (anchor - body1->position);
 	localAnchor2 = Rot2T * (anchor - body2->position);
 
-	P.Set(0.0f, 0.0f);
+	P.Set(fpm::fixed_16_16(0.0f), fpm::fixed_16_16(0.0f));
 
-	softness = 0.0f;
-	biasFactor = 0.2f;
+	softness = fpm::fixed_16_16(0.0f);
+	biasFactor = fpm::fixed_16_16(0.2f);
 }
 
-void Joint::PreStep(float inv_dt)
+void Joint::PreStep(fpm::fixed_16_16 inv_dt)
 {
 	// Pre-compute anchors, mass matrix, and bias.
 	Mat22 Rot1(body1->rotation);
@@ -46,8 +46,8 @@ void Joint::PreStep(float inv_dt)
 	//      = [1/m1+1/m2     0    ] + invI1 * [r1.y*r1.y -r1.x*r1.y] + invI2 * [r1.y*r1.y -r1.x*r1.y]
 	//        [    0     1/m1+1/m2]           [-r1.x*r1.y r1.x*r1.x]           [-r1.x*r1.y r1.x*r1.x]
 	Mat22 K1;
-	K1.col1.x = body1->invMass + body2->invMass;	K1.col2.x = 0.0f;
-	K1.col1.y = 0.0f;								K1.col2.y = body1->invMass + body2->invMass;
+	K1.col1.x = body1->invMass + body2->invMass;	K1.col2.x = fpm::fixed_16_16(0.0f);
+	K1.col1.y = fpm::fixed_16_16(0.0f);								K1.col2.y = body1->invMass + body2->invMass;
 
 	Mat22 K2;
 	K2.col1.x =  body1->invI * r1.y * r1.y;		K2.col2.x = -body1->invI * r1.x * r1.y;
@@ -73,7 +73,7 @@ void Joint::PreStep(float inv_dt)
 	}
 	else
 	{
-		bias.Set(0.0f, 0.0f);
+		bias.Set(fpm::fixed_16_16(0.0f), fpm::fixed_16_16(0.0f));
 	}
 
 	if (World::warmStarting)
@@ -87,7 +87,7 @@ void Joint::PreStep(float inv_dt)
 	}
 	else
 	{
-		P.Set(0.0f, 0.0f);
+		P.Set(fpm::fixed_16_16(0.0f), fpm::fixed_16_16(0.0f));
 	}
 }
 

@@ -52,7 +52,7 @@ void World::BroadPhase()
 		{
 			Body* bj = bodies[j];
 
-			if (bi->invMass == 0.0f && bj->invMass == 0.0f)
+			if (bi->invMass == fpm::fixed_16_16(0.0f) && bj->invMass == fpm::fixed_16_16(0.0f))
 				continue;
 
 			Arbiter newArb(bi, bj);
@@ -78,9 +78,9 @@ void World::BroadPhase()
 	}
 }
 
-void World::Step(float dt)
+void World::Step(fpm::fixed_16_16 dt)
 {
-	float inv_dt = dt > 0.0f ? 1.0f / dt : 0.0f;
+	fpm::fixed_16_16 inv_dt = dt > fpm::fixed_16_16(0.0f) ? fpm::fixed_16_16(1.0f) / dt : fpm::fixed_16_16(0.0f);
 
 	// Determine overlapping bodies and update contact points.
 	BroadPhase();
@@ -90,7 +90,7 @@ void World::Step(float dt)
 	{
 		Body* b = bodies[i];
 
-		if (b->invMass == 0.0f)
+		if (b->invMass == fpm::fixed_16_16(0.0f))
 			continue;
 
 		b->velocity += dt * (gravity + b->invMass * b->force);
@@ -130,7 +130,7 @@ void World::Step(float dt)
 		b->position += dt * b->velocity;
 		b->rotation += dt * b->angularVelocity;
 
-		b->force.Set(0.0f, 0.0f);
-		b->torque = 0.0f;
+		b->force.Set(fpm::fixed_16_16(0.0f), fpm::fixed_16_16(0.0f));
+		b->torque = fpm::fixed_16_16(0.0f);
 	}
 }

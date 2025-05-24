@@ -13,11 +13,12 @@
 #define BODY_H
 
 #include "MathUtils.h"
+#include "fixed.hpp"
 
 struct Body
 {
 	Body();
-	void Set(const Vec2& w, float m);
+	void Set(const Vec2& w, fpm::fixed_16_16 m);
 
 	void AddForce(const Vec2& f)
 	{
@@ -25,19 +26,19 @@ struct Body
 	}
 
 	Vec2 position;
-	float rotation;
+	fpm::fixed_16_16 rotation;
 
 	Vec2 velocity;
-	float angularVelocity;
+	fpm::fixed_16_16 angularVelocity;
 
 	Vec2 force;
-	float torque;
+	fpm::fixed_16_16 torque;
 
 	Vec2 width;
 
-	float friction;
-	float mass, invMass;
-	float I, invI;
+	fpm::fixed_16_16 friction;
+	fpm::fixed_16_16 mass, invMass;
+	fpm::fixed_16_16 I, invI;
 };
 
 #endif

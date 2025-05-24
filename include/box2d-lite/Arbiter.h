@@ -13,6 +13,7 @@
 #define ARBITER_H
 
 #include "MathUtils.h"
+#include "fixed.hpp"
 
 struct Body;
 
@@ -30,17 +31,17 @@ union FeaturePair
 
 struct Contact
 {
-	Contact() : Pn(0.0f), Pt(0.0f), Pnb(0.0f) {}
+	Contact() : Pn(0.0), Pt(0.0), Pnb(0.0) {}
 
 	Vec2 position;
 	Vec2 normal;
 	Vec2 r1, r2;
-	float separation;
-	float Pn;	// accumulated normal impulse
-	float Pt;	// accumulated tangent impulse
-	float Pnb;	// accumulated normal impulse for position bias
-	float massNormal, massTangent;
-	float bias;
+	fpm::fixed_16_16 separation;
+	fpm::fixed_16_16 Pn;	// accumulated normal impulse
+	fpm::fixed_16_16 Pt;	// accumulated tangent impulse
+	fpm::fixed_16_16 Pnb;	// accumulated normal impulse for position bias
+	fpm::fixed_16_16 massNormal, massTangent;
+	fpm::fixed_16_16 bias;
 	FeaturePair feature;
 };
 
@@ -70,7 +71,7 @@ struct Arbiter
 
 	void Update(Contact* contacts, int numContacts);
 
-	void PreStep(float inv_dt);
+	void PreStep(fpm::fixed_16_16 inv_dt);
 	void ApplyImpulse();
 
 	Contact contacts[MAX_POINTS];
@@ -80,7 +81,7 @@ struct Arbiter
 	Body* body2;
 
 	// Combined friction
-	float friction;
+	fpm::fixed_16_16 friction;
 };
 
 // This is used by std::set

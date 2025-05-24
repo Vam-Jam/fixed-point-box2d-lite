@@ -16,6 +16,7 @@
 #include <map>
 #include "MathUtils.h"
 #include "Arbiter.h"
+#include "fixed.hpp"
 
 struct Body;
 struct Joint;
@@ -28,7 +29,7 @@ struct World
 	void Add(Joint* joint);
 	void Clear();
 
-	void Step(float dt);
+	void Step(fpm::fixed_16_16 dt);
 
 	void BroadPhase();
 

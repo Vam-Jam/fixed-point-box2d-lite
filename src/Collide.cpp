@@ -55,26 +55,26 @@ void Flip(FeaturePair& fp)
 }
 
 int ClipSegmentToLine(ClipVertex vOut[2], ClipVertex vIn[2],
-					  const Vec2& normal, float offset, char clipEdge)
+					  const Vec2& normal, fpm::fixed_16_16 offset, char clipEdge)
 {
 	// Start with no output points
 	int numOut = 0;
 
 	// Calculate the distance of end points to the line
-	float distance0 = Dot(normal, vIn[0].v) - offset;
-	float distance1 = Dot(normal, vIn[1].v) - offset;
+	fpm::fixed_16_16 distance0 = Dot(normal, vIn[0].v) - offset;
+	fpm::fixed_16_16 distance1 = Dot(normal, vIn[1].v) - offset;
 
 	// If the points are behind the plane
-	if (distance0 <= 0.0f) vOut[numOut++] = vIn[0];
-	if (distance1 <= 0.0f) vOut[numOut++] = vIn[1];
+	if (distance0 <= fpm::fixed_16_16(0.0f)) vOut[numOut++] = vIn[0];
+	if (distance1 <= fpm::fixed_16_16(0.0f)) vOut[numOut++] = vIn[1];
 
 	// If the points are on different sides of the plane
-	if (distance0 * distance1 < 0.0f)
+	if (distance0 * distance1 < fpm::fixed_16_16(0.0f))
 	{
 		// Find intersection point of edge and plane
-		float interp = distance0 / (distance0 - distance1);
+		fpm::fixed_16_16 interp = distance0 / (distance0 - distance1);
 		vOut[numOut].v = vIn[0].v + interp * (vIn[1].v - vIn[0].v);
-		if (distance0 > 0.0f)
+		if (distance0 >  fpm::fixed_16_16(0.0f))
 		{
 			vOut[numOut].fp = vIn[0].fp;
 			vOut[numOut].fp.e.inEdge1 = clipEdge;
@@ -103,7 +103,7 @@ static void ComputeIncidentEdge(ClipVertex c[2], const Vec2& h, const Vec2& pos,
 
 	if (nAbs.x > nAbs.y)
 	{
-		if (Sign(n.x) > 0.0f)
+		if (Sign(n.x) >  fpm::fixed_16_16(0.0f))
 		{
 			c[0].v.Set(h.x, -h.y);
 			c[0].fp.e.inEdge2 = EDGE3;
@@ -126,7 +126,7 @@ static void ComputeIncidentEdge(ClipVertex c[2], const Vec2& h, const Vec2& pos,
 	}
 	else
 	{
-		if (Sign(n.y) > 0.0f)
+		if (Sign(n.y) >  fpm::fixed_16_16(0.0f))
 		{
 			c[0].v.Set(h.x, h.y);
 			c[0].fp.e.inEdge2 = EDGE4;
@@ -156,8 +156,8 @@ static void ComputeIncidentEdge(ClipVertex c[2], const Vec2& h, const Vec2& pos,
 int Collide(Contact* contacts, Body* bodyA, Body* bodyB)
 {
 	// Setup
-	Vec2 hA = 0.5f * bodyA->width;
-	Vec2 hB = 0.5f * bodyB->width;
+	Vec2 hA = fpm::fixed_16_16(0.5f) * bodyA->width;
+	Vec2 hB = fpm::fixed_16_16(0.5f) * bodyB->width;
 
 	Vec2 posA = bodyA->position;
 	Vec2 posB = bodyB->position;
@@ -177,32 +177,32 @@ int Collide(Contact* contacts, Body* bodyA, Body* bodyB)
 
 	// Box A faces
 	Vec2 faceA = Abs(dA) - hA - absC * hB;
-	if (faceA.x > 0.0f || faceA.y > 0.0f)
+	if (faceA.x > fpm::fixed_16_16(0.0f) || faceA.y > fpm::fixed_16_16(0.0f))
 		return 0;
 
 	// Box B faces
 	Vec2 faceB = Abs(dB) - absCT * hA - hB;
-	if (faceB.x > 0.0f || faceB.y > 0.0f)
+	if (faceB.x > fpm::fixed_16_16(0.0f) || faceB.y > fpm::fixed_16_16(0.0f))
 		return 0;
 
 	// Find best axis
 	Axis axis;
-	float separation;
+	fpm::fixed_16_16 separation;
 	Vec2 normal;
 
 	// Box A faces
 	axis = FACE_A_X;
 	separation = faceA.x;
-	normal = dA.x > 0.0f ? RotA.col1 : -RotA.col1;
+	normal = dA.x > fpm::fixed_16_16(0.0f) ? RotA.col1 : -RotA.col1;
 
-	const float relativeTol = 0.95f;
-	const float absoluteTol = 0.01f;
+	const fpm::fixed_16_16 relativeTol = fpm::fixed_16_16(0.95f);
+	const fpm::fixed_16_16 absoluteTol = fpm::fixed_16_16(0.01f);
 
 	if (faceA.y > relativeTol * separation + absoluteTol * hA.y)
 	{
 		axis = FACE_A_Y;
 		separation = faceA.y;
-		normal = dA.y > 0.0f ? RotA.col2 : -RotA.col2;
+		normal = dA.y > fpm::fixed_16_16(0.0f) ? RotA.col2 : -RotA.col2;
 	}
 
 	// Box B faces
@@ -210,20 +210,20 @@ int Collide(Contact* contacts, Body* bodyA, Body* bodyB)
 	{
 		axis = FACE_B_X;
 		separation = faceB.x;
-		normal = dB.x > 0.0f ? RotB.col1 : -RotB.col1;
+		normal = dB.x > fpm::fixed_16_16(0.0f) ? RotB.col1 : -RotB.col1;
 	}
 
 	if (faceB.y > relativeTol * separation + absoluteTol * hB.y)
 	{
 		axis = FACE_B_Y;
 		separation = faceB.y;
-		normal = dB.y > 0.0f ? RotB.col2 : -RotB.col2;
+		normal = dB.y > fpm::fixed_16_16(0.0f) ? RotB.col2 : -RotB.col2;
 	}
 
 	// Setup clipping plane data based on the separating axis
 	Vec2 frontNormal, sideNormal;
 	ClipVertex incidentEdge[2];
-	float front, negSide, posSide;
+	fpm::fixed_16_16 front, negSide, posSide;
 	char negEdge, posEdge;
 
 	// Compute the clipping lines and the line segment to be clipped.
@@ -234,7 +234,7 @@ int Collide(Contact* contacts, Body* bodyA, Body* bodyB)
 			frontNormal = normal;
 			front = Dot(posA, frontNormal) + hA.x;
 			sideNormal = RotA.col2;
-			float side = Dot(posA, sideNormal);
+			fpm::fixed_16_16 side = Dot(posA, sideNormal);
 			negSide = -side + hA.y;
 			posSide =  side + hA.y;
 			negEdge = EDGE3;
@@ -248,7 +248,7 @@ int Collide(Contact* contacts, Body* bodyA, Body* bodyB)
 			frontNormal = normal;
 			front = Dot(posA, frontNormal) + hA.y;
 			sideNormal = RotA.col1;
-			float side = Dot(posA, sideNormal);
+			fpm::fixed_16_16 side = Dot(posA, sideNormal);
 			negSide = -side + hA.x;
 			posSide =  side + hA.x;
 			negEdge = EDGE2;
@@ -262,7 +262,7 @@ int Collide(Contact* contacts, Body* bodyA, Body* bodyB)
 			frontNormal = -normal;
 			front = Dot(posB, frontNormal) + hB.x;
 			sideNormal = RotB.col2;
-			float side = Dot(posB, sideNormal);
+			fpm::fixed_16_16 side = Dot(posB, sideNormal);
 			negSide = -side + hB.y;
 			posSide =  side + hB.y;
 			negEdge = EDGE3;
@@ -276,7 +276,7 @@ int Collide(Contact* contacts, Body* bodyA, Body* bodyB)
 			frontNormal = -normal;
 			front = Dot(posB, frontNormal) + hB.y;
 			sideNormal = RotB.col1;
-			float side = Dot(posB, sideNormal);
+			fpm::fixed_16_16 side = Dot(posB, sideNormal);
 			negSide = -side + hB.x;
 			posSide =  side + hB.x;
 			negEdge = EDGE2;
@@ -310,9 +310,9 @@ int Collide(Contact* contacts, Body* bodyA, Body* bodyB)
 	int numContacts = 0;
 	for (int i = 0; i < 2; ++i)
 	{
-		float separation = Dot(frontNormal, clipPoints2[i].v) - front;
+		fpm::fixed_16_16 separation = Dot(frontNormal, clipPoints2[i].v) - front;
 
-		if (separation <= 0)
+		if (separation <= fpm::fixed_16_16(0))
 		{
 			contacts[numContacts].separation = separation;
 			contacts[numContacts].normal = normal;
