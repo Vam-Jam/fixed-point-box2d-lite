@@ -59,7 +59,7 @@ struct Mat22
 	Mat22() {}
 	Mat22(fpm::fixed_16_16 angle)
 	{
-		fpm::fixed_16_16 c = fpm::cos(angle), s = fpm::cos(angle);
+		fpm::fixed_16_16 c = fpm::cos(angle), s = fpm::sin(angle);
 		col1.x = c; col2.x = -s;
 		col1.y = s; col2.y = c;
 	}
