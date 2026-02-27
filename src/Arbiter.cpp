@@ -62,9 +62,9 @@ void Arbiter::Update(Contact* newContacts, int numNewContacts)
 			}
 			else
 			{
-				c->Pn = fpm::fixed_16_16(0.0f);
-				c->Pt = fpm::fixed_16_16(0.0f);
-				c->Pnb = fpm::fixed_16_16(0.0f);
+				c->Pn = fixed_float(0.0f);
+				c->Pt = fixed_float(0.0f);
+				c->Pnb = fixed_float(0.0f);
 			}
 		}
 		else
@@ -80,10 +80,10 @@ void Arbiter::Update(Contact* newContacts, int numNewContacts)
 }
 
 
-void Arbiter::PreStep(fpm::fixed_16_16 inv_dt)
+void Arbiter::PreStep(fixed_float inv_dt)
 {
-	const fpm::fixed_16_16 k_allowedPenetration { 0.01f } ;
-	fpm::fixed_16_16 k_biasFactor = World::positionCorrection ? fpm::fixed_16_16(0.2f) : fpm::fixed_16_16(0.0f);
+	const fixed_float k_allowedPenetration { 0.01f } ;
+	fixed_float k_biasFactor = World::positionCorrection ? fixed_float(0.2f) : fixed_float(0.0f);
 
 	for (int i = 0; i < numContacts; ++i)
 	{
@@ -93,20 +93,20 @@ void Arbiter::PreStep(fpm::fixed_16_16 inv_dt)
 		Vec2 r2 = c->position - body2->position;
 
 		// Precompute normal mass, tangent mass, and bias.
-		fpm::fixed_16_16 rn1 = Dot(r1, c->normal);
-		fpm::fixed_16_16 rn2 = Dot(r2, c->normal);
-		fpm::fixed_16_16 kNormal = body1->invMass + body2->invMass;
+		fixed_float rn1 = Dot(r1, c->normal);
+		fixed_float rn2 = Dot(r2, c->normal);
+		fixed_float kNormal = body1->invMass + body2->invMass;
 		kNormal += body1->invI * (Dot(r1, r1) - rn1 * rn1) + body2->invI * (Dot(r2, r2) - rn2 * rn2);
-		c->massNormal = fpm::fixed_16_16(1.0f) / kNormal;
+		c->massNormal = fixed_float(1.0f) / kNormal;
 
-		Vec2 tangent = Cross(c->normal, fpm::fixed_16_16(1.0f));
-		fpm::fixed_16_16 rt1 = Dot(r1, tangent);
-		fpm::fixed_16_16 rt2 = Dot(r2, tangent);
-		fpm::fixed_16_16 kTangent = body1->invMass + body2->invMass;
+		Vec2 tangent = Cross(c->normal, fixed_float(1.0f));
+		fixed_float rt1 = Dot(r1, tangent);
+		fixed_float rt2 = Dot(r2, tangent);
+		fixed_float kTangent = body1->invMass + body2->invMass;
 		kTangent += body1->invI * (Dot(r1, r1) - rt1 * rt1) + body2->invI * (Dot(r2, r2) - rt2 * rt2);
-		c->massTangent = fpm::fixed_16_16(1.0f) /  kTangent;
+		c->massTangent = fixed_float(1.0f) /  kTangent;
 
-		c->bias = -k_biasFactor * inv_dt * Min(fpm::fixed_16_16(0.0f), c->separation + k_allowedPenetration);
+		c->bias = -k_biasFactor * inv_dt * Min(fixed_float(0.0f), c->separation + k_allowedPenetration);
 
 		if (World::accumulateImpulses)
 		{
@@ -137,20 +137,20 @@ void Arbiter::ApplyImpulse()
 		Vec2 dv = b2->velocity + Cross(b2->angularVelocity, c->r2) - b1->velocity - Cross(b1->angularVelocity, c->r1);
 
 		// Compute normal impulse
-		fpm::fixed_16_16 vn = Dot(dv, c->normal);
+		fixed_float vn = Dot(dv, c->normal);
 
-		fpm::fixed_16_16 dPn = c->massNormal * (-vn + c->bias);
+		fixed_float dPn = c->massNormal * (-vn + c->bias);
 
 		if (World::accumulateImpulses)
 		{
 			// Clamp the accumulated impulse
-			fpm::fixed_16_16 Pn0 = c->Pn;
-			c->Pn = Max(Pn0 + dPn, fpm::fixed_16_16(0.0f));
+			fixed_float Pn0 = c->Pn;
+			c->Pn = Max(Pn0 + dPn, fixed_float(0.0f));
 			dPn = c->Pn - Pn0;
 		}
 		else
 		{
-			dPn = Max(dPn, fpm::fixed_16_16(0.0f));
+			dPn = Max(dPn, fixed_float(0.0f));
 		}
 
 		// Apply contact impulse
@@ -165,23 +165,23 @@ void Arbiter::ApplyImpulse()
 		// Relative velocity at contact
 		dv = b2->velocity + Cross(b2->angularVelocity, c->r2) - b1->velocity - Cross(b1->angularVelocity, c->r1);
 
-		Vec2 tangent = Cross(c->normal, fpm::fixed_16_16(1.0f));
-		fpm::fixed_16_16 vt = Dot(dv, tangent);
-		fpm::fixed_16_16 dPt = c->massTangent * (-vt);
+		Vec2 tangent = Cross(c->normal, fixed_float(1.0f));
+		fixed_float vt = Dot(dv, tangent);
+		fixed_float dPt = c->massTangent * (-vt);
 
 		if (World::accumulateImpulses)
 		{
 			// Compute friction impulse
-			fpm::fixed_16_16 maxPt = friction * c->Pn;
+			fixed_float maxPt = friction * c->Pn;
 
 			// Clamp friction
-			fpm::fixed_16_16 oldTangentImpulse = c->Pt;
+			fixed_float oldTangentImpulse = c->Pt;
 			c->Pt = Clamp(oldTangentImpulse + dPt, -maxPt, maxPt);
 			dPt = c->Pt - oldTangentImpulse;
 		}
 		else
 		{
-			fpm::fixed_16_16 maxPt = friction * dPn;
+			fixed_float maxPt = friction * dPn;
 			dPt = Clamp(dPt, -maxPt, maxPt);
 		}
 

@@ -29,7 +29,7 @@ struct World
 	void Add(Joint* joint);
 	void Clear();
 
-	void Step(fpm::fixed_16_16 dt);
+	void Step(fixed_float dt);
 
 	void BroadPhase();
 

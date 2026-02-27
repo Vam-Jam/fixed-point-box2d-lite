@@ -15,44 +15,44 @@
 
 Body::Body()
 {
-	position.Set(fpm::fixed_16_16(0.0f), fpm::fixed_16_16(0.0f));
-	rotation = fpm::fixed_16_16(0.0f);
-	velocity.Set(fpm::fixed_16_16(0.0f), fpm::fixed_16_16(0.0f));
-	angularVelocity = fpm::fixed_16_16(0.0f);
-	force.Set(fpm::fixed_16_16(0.0f), fpm::fixed_16_16(0.0f));
-	torque = fpm::fixed_16_16(0.0f);
-	friction = fpm::fixed_16_16(0.2f);
+	position.Set(fixed_float(0.0f), fixed_float(0.0f));
+	rotation = fixed_float(0.0f);
+	velocity.Set(fixed_float(0.0f), fixed_float(0.0f));
+	angularVelocity = fixed_float(0.0f);
+	force.Set(fixed_float(0.0f), fixed_float(0.0f));
+	torque = fixed_float(0.0f);
+	friction = fixed_float(0.2f);
 
-	width.Set(fpm::fixed_16_16(1.0f), fpm::fixed_16_16(1.0f));
-	mass = fpm::fixed_16_16(FLT_MAX);
-	invMass = fpm::fixed_16_16(0.0f);
-	I = fpm::fixed_16_16(FLT_MAX);
-	invI = fpm::fixed_16_16(0.0f);
+	width.Set(fixed_float(1.0f), fixed_float(1.0f));
+	mass = fixed_float(FLT_MAX);
+	invMass = fixed_float(0.0f);
+	I = fixed_float(FLT_MAX);
+	invI = fixed_float(0.0f);
 }
 
-void Body::Set(const Vec2& w, fpm::fixed_16_16 m)
+void Body::Set(const Vec2& w, fixed_float m)
 {
-	position.Set(fpm::fixed_16_16(0.0f), fpm::fixed_16_16(0.0f));
-	rotation = fpm::fixed_16_16(0.0f);
-	velocity.Set(fpm::fixed_16_16(0.0f), fpm::fixed_16_16(0.0f));
-	angularVelocity = fpm::fixed_16_16(0.0f);
-	force.Set(fpm::fixed_16_16(0.0f), fpm::fixed_16_16(0.0f));
-	torque = fpm::fixed_16_16(0.0f);
-	friction = fpm::fixed_16_16(0.2f);
+	position.Set(fixed_float(0.0f), fixed_float(0.0f));
+	rotation = fixed_float(0.0f);
+	velocity.Set(fixed_float(0.0f), fixed_float(0.0f));
+	angularVelocity = fixed_float(0.0f);
+	force.Set(fixed_float(0.0f), fixed_float(0.0f));
+	torque = fixed_float(0.0f);
+	friction = fixed_float(0.2f);
 
 	width = w;
 	mass = m;
 
-	if (mass < fpm::fixed_16_16(FLT_MAX))
+	if (mass < fixed_float(FLT_MAX))
 	{
-		invMass = fpm::fixed_16_16(1.0f) / mass;
-		I = mass * (width.x * width.x + width.y * width.y) / fpm::fixed_16_16(12.0f);
-		invI = fpm::fixed_16_16(1.0f) / I;
+		invMass = fixed_float(1.0f) / mass;
+		I = mass * (width.x * width.x + width.y * width.y) / fixed_float(12.0f);
+		invI = fixed_float(1.0f) / I;
 	}
 	else
 	{
-		invMass = fpm::fixed_16_16(0.0f);
-		I = fpm::fixed_16_16(FLT_MAX);
-		invI = fpm::fixed_16_16(0.0f);
+		invMass = fixed_float(0.0f);
+		I = fixed_float(FLT_MAX);
+		invI = fixed_float(0.0f);
 	}
 }

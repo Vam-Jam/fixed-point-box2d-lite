@@ -22,13 +22,13 @@ struct Joint
 {
 	Joint() :
 		body1(0), body2(0),
-		P(fpm::fixed_16_16(0.0), fpm::fixed_16_16(0.0)),
+		P(fixed_float(0.0), fixed_float(0.0)),
 		biasFactor(0.2), softness(0.0)
 		{}
 
 	void Set(Body* body1, Body* body2, const Vec2& anchor);
 
-	void PreStep(fpm::fixed_16_16 inv_dt);
+	void PreStep(fixed_float inv_dt);
 	void ApplyImpulse();
 
 	Mat22 M;
@@ -38,8 +38,8 @@ struct Joint
 	Vec2 P;		// accumulated impulse
 	Body* body1;
 	Body* body2;
-	fpm::fixed_16_16 biasFactor;
-	fpm::fixed_16_16 softness;
+	fixed_float biasFactor;
+	fixed_float softness;
 };
 
 #endif

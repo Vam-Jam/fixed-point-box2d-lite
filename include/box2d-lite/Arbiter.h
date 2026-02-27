@@ -36,12 +36,12 @@ struct Contact
 	Vec2 position;
 	Vec2 normal;
 	Vec2 r1, r2;
-	fpm::fixed_16_16 separation;
-	fpm::fixed_16_16 Pn;	// accumulated normal impulse
-	fpm::fixed_16_16 Pt;	// accumulated tangent impulse
-	fpm::fixed_16_16 Pnb;	// accumulated normal impulse for position bias
-	fpm::fixed_16_16 massNormal, massTangent;
-	fpm::fixed_16_16 bias;
+	fixed_float separation;
+	fixed_float Pn;	// accumulated normal impulse
+	fixed_float Pt;	// accumulated tangent impulse
+	fixed_float Pnb;	// accumulated normal impulse for position bias
+	fixed_float massNormal, massTangent;
+	fixed_float bias;
 	FeaturePair feature;
 };
 
@@ -71,7 +71,7 @@ struct Arbiter
 
 	void Update(Contact* contacts, int numContacts);
 
-	void PreStep(fpm::fixed_16_16 inv_dt);
+	void PreStep(fixed_float inv_dt);
 	void ApplyImpulse();
 
 	Contact contacts[MAX_POINTS];
@@ -81,7 +81,7 @@ struct Arbiter
 	Body* body2;
 
 	// Combined friction
-	fpm::fixed_16_16 friction;
+	fixed_float friction;
 };
 
 // This is used by std::set

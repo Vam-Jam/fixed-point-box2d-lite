@@ -18,48 +18,50 @@
 #include "fixed.hpp"
 #include "math.hpp"
 
-const fpm::fixed_16_16 k_pi { 3.141592653f };
+using fixed_float = fpm::fixed<std::int32_t, std::int64_t, 16, false>;
+
+const fixed_float k_pi { 3.141592653f };
 
 struct Vec2
 {
 	Vec2() {}
-	Vec2(float x, float y) : x(fpm::fixed_16_16(x)), y(fpm::fixed_16_16(y)) {}
-	Vec2(fpm::fixed_16_16 x, fpm::fixed_16_16 y) : x(x), y(y) {}
+	Vec2(float x, float y) : x(fixed_float(x)), y(fixed_float(y)) {}
+	Vec2(fixed_float x, fixed_float y) : x(x), y(y) {}
 
-	void Set(fpm::fixed_16_16 x_, fpm::fixed_16_16 y_) { x = x_; y = y_; }
-	void Set(float x_, float y_) { x = fpm::fixed_16_16(x_); y = fpm::fixed_16_16(y_); }
+	void Set(fixed_float x_, fixed_float y_) { x = x_; y = y_; }
+	void Set(float x_, float y_) { x = fixed_float(x_); y = fixed_float(y_); }
 
 	Vec2 operator -() { return Vec2(-x, -y); }
-	
+
 	void operator += (const Vec2& v)
 	{
 		x += v.x; y += v.y;
 	}
-	
+
 	void operator -= (const Vec2& v)
 	{
 		x -= v.x; y -= v.y;
 	}
 
-	void operator *= (fpm::fixed_16_16 a)
+	void operator *= (fixed_float a)
 	{
 		x *= a; y *= a;
 	}
 
-	fpm::fixed_16_16 Length() const
+	fixed_float Length() const
 	{
 		return fpm::sqrt(x * x + y * y);
 	}
 
-	fpm::fixed_16_16 x, y;
+	fixed_float x, y;
 };
 
 struct Mat22
 {
 	Mat22() {}
-	Mat22(fpm::fixed_16_16 angle)
+	Mat22(fixed_float angle)
 	{
-		fpm::fixed_16_16 c = fpm::cos(angle), s = fpm::sin(angle);
+		fixed_float c = fpm::cos(angle), s = fpm::sin(angle);
 		col1.x = c; col2.x = -s;
 		col1.y = s; col2.y = c;
 	}
@@ -73,11 +75,11 @@ struct Mat22
 
 	Mat22 Invert() const
 	{
-		fpm::fixed_16_16 a = col1.x, b = col2.x, c = col1.y, d = col2.y;
+		fixed_float a = col1.x, b = col2.x, c = col1.y, d = col2.y;
 		Mat22 B;
-		fpm::fixed_16_16 det = a * d - b * c;
+		fixed_float det = a * d - b * c;
 		assert(det != 0.0f);
-		det = fpm::fixed_16_16(1.0) / det;
+		det = fixed_float(1.0) / det;
 		B.col1.x =  det * d;	B.col2.x = -det * b;
 		B.col1.y = -det * c;	B.col2.y =  det * a;
 		return B;
@@ -86,22 +88,22 @@ struct Mat22
 	Vec2 col1, col2;
 };
 
-inline fpm::fixed_16_16 Dot(const Vec2& a, const Vec2& b)
+inline fixed_float Dot(const Vec2& a, const Vec2& b)
 {
 	return a.x * b.x + a.y * b.y;
 }
 
-inline fpm::fixed_16_16 Cross(const Vec2& a, const Vec2& b)
+inline fixed_float Cross(const Vec2& a, const Vec2& b)
 {
 	return a.x * b.y - a.y * b.x;
 }
 
-inline Vec2 Cross(const Vec2& a, fpm::fixed_16_16 s)
+inline Vec2 Cross(const Vec2& a, fixed_float s)
 {
 	return Vec2(s * a.y, -s * a.x);
 }
 
-inline Vec2 Cross(fpm::fixed_16_16 s, const Vec2& a)
+inline Vec2 Cross(fixed_float s, const Vec2& a)
 {
 	return Vec2(-s * a.y, s * a.x);
 }
@@ -121,7 +123,7 @@ inline Vec2 operator - (const Vec2& a, const Vec2& b)
 	return Vec2(a.x - b.x, a.y - b.y);
 }
 
-inline Vec2 operator * (fpm::fixed_16_16 s, const Vec2& v)
+inline Vec2 operator * (fixed_float s, const Vec2& v)
 {
 	return Vec2(s * v.x, s * v.y);
 }
@@ -136,9 +138,9 @@ inline Mat22 operator * (const Mat22& A, const Mat22& B)
 	return Mat22(A * B.col1, A * B.col2);
 }
 
-inline fpm::fixed_16_16 Abs(fpm::fixed_16_16 a)
+inline fixed_float Abs(fixed_float a)
 {
-	return a > fpm::fixed_16_16(0.0f) ? a : -a;
+	return a > fixed_float(0.0f) ? a : -a;
 }
 
 inline Vec2 Abs(const Vec2& a)
@@ -151,22 +153,22 @@ inline Mat22 Abs(const Mat22& A)
 	return Mat22(Abs(A.col1), Abs(A.col2));
 }
 
-inline fpm::fixed_16_16 Sign(fpm::fixed_16_16 x)
+inline fixed_float Sign(fixed_float x)
 {
-	return x < fpm::fixed_16_16(0.0f) ? fpm::fixed_16_16(-1.0f) : fpm::fixed_16_16(1.0f);
+	return x < fixed_float(0.0f) ? fixed_float(-1.0f) : fixed_float(1.0f);
 }
 
-inline fpm::fixed_16_16 Min(fpm::fixed_16_16 a, fpm::fixed_16_16 b)
+inline fixed_float Min(fixed_float a, fixed_float b)
 {
 	return a < b ? a : b;
 }
 
-inline fpm::fixed_16_16 Max(fpm::fixed_16_16 a, fpm::fixed_16_16 b)
+inline fixed_float Max(fixed_float a, fixed_float b)
 {
 	return a > b ? a : b;
 }
 
-inline fpm::fixed_16_16 Clamp(fpm::fixed_16_16 a, fpm::fixed_16_16 low, fpm::fixed_16_16 high)
+inline fixed_float Clamp(fixed_float a, fixed_float low, fixed_float high)
 {
 	return Max(low, Min(a, high));
 }
@@ -179,17 +181,17 @@ template<typename T> inline void Swap(T& a, T& b)
 }
 
 // Random number in range [-1,1]
-inline fpm::fixed_16_16 Random()
+inline fixed_float Random()
 {
-	fpm::fixed_16_16 r = (fpm::fixed_16_16)rand();
+	fixed_float r = (fixed_float)rand();
 	r /= RAND_MAX;
-	r = fpm::fixed_16_16(2.0f) * r - fpm::fixed_16_16(1.0f);
+	r = fixed_float(2.0f) * r - fixed_float(1.0f);
 	return r;
 }
 
-inline fpm::fixed_16_16 Random(fpm::fixed_16_16 lo, fpm::fixed_16_16 hi)
+inline fixed_float Random(fixed_float lo, fixed_float hi)
 {
-	fpm::fixed_16_16 r = (fpm::fixed_16_16)rand();
+	fixed_float r = (fixed_float)rand();
 	r /= RAND_MAX;
 	r = (hi - lo) * r + lo;
 	return r;

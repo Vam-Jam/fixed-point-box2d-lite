@@ -18,7 +18,7 @@
 struct Body
 {
 	Body();
-	void Set(const Vec2& w, fpm::fixed_16_16 m);
+	void Set(const Vec2& w, fixed_float m);
 
 	void AddForce(const Vec2& f)
 	{
@@ -26,19 +26,19 @@ struct Body
 	}
 
 	Vec2 position;
-	fpm::fixed_16_16 rotation;
+	fixed_float rotation;
 
 	Vec2 velocity;
-	fpm::fixed_16_16 angularVelocity;
+	fixed_float angularVelocity;
 
 	Vec2 force;
-	fpm::fixed_16_16 torque;
+	fixed_float torque;
 
 	Vec2 width;
 
-	fpm::fixed_16_16 friction;
-	fpm::fixed_16_16 mass, invMass;
-	fpm::fixed_16_16 I, invI;
+	fixed_float friction;
+	fixed_float mass, invMass;
+	fixed_float I, invI;
 };
 
 #endif
